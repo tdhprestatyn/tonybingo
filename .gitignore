@@ -1,3 +1,6 @@
 /target
 tonybingo_state.toml
 tonybingo_state.toml.tmp
+
+# KiCad history
+kicad/.history/
