@@ -1,0 +1,141 @@
+# Tony Bingo configuration
+# All money values are in pence (100 = £1.00).
+
+[display]
+fullscreen = true
+# Window size used when fullscreen = false
+window_width = 1280
+window_height = 720
+# Multisample anti-aliasing (set to 0 on slow hardware)
+msaa_samples = 4
+# TTF fonts to try in order; the first that loads is used.
+# If none load, the built-in font is used (it cannot draw the £ sign).
+font_paths = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    "/run/host/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+]
+hide_cursor = true
+allow_escape_quit = true
+show_fps = false
+
+[controls]
+# Key names: Kp0-Kp9, Key0-Key9, A-Z, Space, Enter, KpEnter, Left, Right, Up, Down
+accept = ["Kp6", "Key6"]
+reject = ["Kp4", "Key4"]
+coin = ["Kp5", "Key5"]
+
+# Raspberry Pi GPIO buttons (BCM pin numbers). Keyboard keeps working alongside these.
+# Ignored automatically when not running on a Raspberry Pi.
+[gpio]
+enabled = true
+accept = 20
+reject = 16
+coin = 21
+# true when a press pulls the pin to GND (10k pull-up to 3.3V)
+active_low = true
+# Milliseconds a level must be stable before it counts
+debounce_ms = 5
+
+# Payout hopper: one pulse per coin (BCM pin numbers). The next coin is only
+# requested after the hopper's coin-out signal is seen on confirm_pin.
+# Any amount smaller than one coin stays pending and is added to the next win.
+[payout]
+enabled = true
+pin = 26
+coin_value = 100
+pulse_high_ms = 100
+# Minimum gap after a confirmed coin before the next pulse
+pulse_low_ms = 200
+active_high = true
+confirm_pin = 19
+# Same circuit as the buttons: coin-out pulls the pin to GND
+confirm_active_low = true
+confirm_debounce_ms = 5
+# No confirmation within this time = hopper empty/jammed (shows CALL ATTENDANT)
+confirm_timeout_ms = 5000
+
+[money]
+currency_symbol = "$"
+coin_value = 100
+game_cost = 100
+# Money in the payout pool when the machine is first set up.
+# Only used when no state file exists yet.
+float = 3000
+# Percentage of every game's takings that is added to the payout pool.
+# A prize can never exceed the pool, so total paid out is always
+# <= float + takings * payout_percentage / 100.
+payout_percentage = 80.0
+# Persistent credit / pool / meters
+state_file = "tonybingo_state.toml"
+
+[compensator]
+# How likely a ball that is on the player's card is to be drawn, relative to
+# any other ball (1.0 = a fair random draw). Scales from min (pool empty)
+# to max (pool >= pool_reference).
+generosity_min = 0.5
+generosity_max = 1.5
+pool_reference = 4000
+
+[game]
+game_time_secs = 105.0
+start_delay_secs = 1.0
+draw_delay_secs = 0.25
+draw_anim_secs = 0.6
+tray_anim_secs = 0.35
+game_over_secs = 6.0
+stars_in_drum = 5
+skulls_in_drum = 2
+# Blue extra-time balls
+mystery_in_drum = 2
+mystery_bonus_secs = 10.0
+skull_penalty_secs = 5.0
+# Time lost for rejecting a number on the card or accepting one that isn't.
+# If less time than this remains, the game ends.
+wrong_decision_penalty_secs = 5.0
+# Green balls that instantly award a line
+instant_line_in_drum = 1
+stars_for_jackpot = 5
+# Full house prize once the jackpot game is unlocked
+jackpot = 2000
+
+# Prize value = max(minimum, start - decrement * balls_drawn)
+# The value is locked in at the moment the line(s) are completed.
+[prizes.one_line]
+start = 500
+decrement = 10
+minimum = 100
+
+[prizes.two_lines]
+start = 1500
+decrement = 25
+minimum = 600
+
+[prizes.full_house]
+start = 2000
+decrement = 30
+minimum = 1000
+
+# Ball physics (pixels / seconds on a 1280x720 virtual screen)
+[drum]
+# Physics updates per second (higher = smoother collisions, more CPU)
+physics_hz = 60.0
+ball_radius = 13.0
+gravity = 800.0
+air_jet = 4500.0
+swirl = 250.0
+turbulence = 900.0
+damping = 0.4
+restitution = 0.85
+max_speed = 900.0
+
+[sound]
+enabled = true
+# 0.0 - 1.0
+volume = 0.8
+
+# Optional: replace any built-in sound with your own WAV/OGG (44.1 kHz).
+# Names: coin, start, drop, tray, accept, daub, reject, penalty, star,
+#        bonus_time, line, jackpot, tick, game_over, win
+[sound.files]
+# coin = "sounds/coin.wav"
